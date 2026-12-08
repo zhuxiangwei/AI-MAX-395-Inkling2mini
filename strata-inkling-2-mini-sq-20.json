@@ -1,0 +1,36 @@
+{
+  "exe": "component:strata-inkling",
+  "args": [
+    "--native",
+    "/home/user/models/strata/inkling-2-mini-sq-20/Inkling-2-Mini-SQv2-20.strata",
+    "--max-context",
+    "262144"
+  ],
+  "cwd": "/home/user/Strata/terminal",
+  "tokenizer": "/home/user/models/strata/inkling-2-mini-sq-20/tokenizer",
+  "model_name": "inkling-2-mini-sq-20",
+  "arch": "inkling2_loop",
+  "log": "/home/user/logs/strata/inkling-engine.log",
+  "lib_dirs": [],
+  "port": 8080,
+  "drafting": "dflash2",
+  "parallel": 1,
+  "backend": "hip",
+  "args_written": [
+    "--native",
+    "/home/user/models/strata/inkling-2-mini-sq-20/Inkling-2-Mini-SQv2-20.strata",
+    "--max-context",
+    "262144"
+  ],
+  "api_key": "CHANGE_ME_TO_A_RANDOM_SECRET",
+  "allowed_hosts": [
+    "your-public-host.example"
+  ],
+  "reasoning_effort": "high",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 64,
+    "min_p": 0.0
+  }
+}
