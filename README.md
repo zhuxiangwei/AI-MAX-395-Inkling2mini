@@ -1,6 +1,6 @@
 # AI-MAX-395-Inkling2mini — Inkling 2 Mini SQ-20 本地推理部署工程
 
-AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inkling 2 Mini SQ-20 长文档推理后端**（Strata 引擎，纯文本）。姊妹仓库：主仓 [AI-MAX-395](https://github.com/zhuxiangwei/AI-MAX-395)、[Hy4-flash](https://github.com/zhuxiangwei/AI-MAX-395-Hy4-flash)、[Qwen3.8](https://github.com/zhuxiangwei/AI-MAX-395-Qwen3.8)、[Qwen4-35B-A3B](https://github.com/zhuxiangwei/AI-MAX-395-Qwen4-35B-A3B)。
+AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inkling 2 Mini SQ-20 长文档推理后端**（Strata 引擎，文本 + 图片）。姊妹仓库：主仓 [AI-MAX-395](https://github.com/zhuxiangwei/AI-MAX-395)、[Hy4-flash](https://github.com/zhuxiangwei/AI-MAX-395-Hy4-flash)、[Qwen3.8](https://github.com/zhuxiangwei/AI-MAX-395-Qwen3.8)、[Qwen4-35B-A3B](https://github.com/zhuxiangwei/AI-MAX-395-Qwen4-35B-A3B)。
 
 仓库内容：**推理服务（systemd unit + 生产 config）、模型部署要点、实测性能基线**。
 
@@ -33,16 +33,16 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 | 项 | 值 |
 |---|---|
-| 模型 | `inkling-2-mini-sq-20`（Inkling-2-Mini-SQv2-20.strata，19.4 G）。**26 B 物理参数**（24 层 × 3 次循环 = 48 层逻辑访问），19 G SQv2 混合量化 |
+| 模型 | `inkling-2-mini-sq-20`（Inkling-2-Mini-SQv2-20.strata，19.4 G）+ Vision-v2（`Inkling-2-Mini-Vision-v2.strata` 607 M，BF16 无损）。**26 B 物理参数**（24 层 × 3 次循环 = 48 层逻辑访问），19 G SQv2 混合量化 |
 | 草稿 | DFlash2（`dflash2.safetensors` 527 M，`drafting=dflash2`） |
 | 引擎 | Strata 0.2.25 / `strata-inkling` 0.1.73（HIP/RDNA3，`--native` 二进制，rootfs 专用） |
 | 服务 | `strata-inkling.service`（user 级），与 `strata-hy4.service` `Conflicts=` 互斥 |
 | ctx / 预算 | 262144（训练上限 512k，外推不可用）/ budget 按档位 = **16384@xhigh**（实测峰值用 16373） |
 | 采样 | temp 1.0 / top_p 1.0 / top_k 64 / min_p 0（模型卡默认；Strata 强制 top_k 1–64，**无法像 llama.cpp 那样关闭**，用 64 近似"不截断"） |
 | effort | config `high`(0.9) + 请求 `xhigh` → 0.99（最高）。模型卡连续档 0.0–0.99，config 层只接受 none/low/medium/high（默认 **low(0.2)**，编程必须显式拉高） |
-| 视觉 | ❌ 纯文本；`/v1/models` 报 `input_modalities ["text"]`。**不要在 Strata 上恢复 `--vision`**，视觉走旁路 llama.cpp 模型 |
+| 视觉 | ✅ 图片输入；config `args` 加 `--vision <Vision-v2 路径>`，引擎内置 in-process reader（gfx1151 走 GPU，0.1–0.5 s/图），无需外部 strata-vision 二进制；`/v1/models` 报 `["text","image"]` |
 | convcache | **磁盘缓存不支持**（HIP 后端无 hooks，引擎报 "no file is written or read"）；**会话内 KV 前缀复用正常** |
-| 目录 | `~/models/strata/` 下按模型分目录：`inkling-2-mini-sq-20/`（权重 + dflash2 + tokenizer 三件套） |
+| 目录 | `~/models/strata/` 下按模型分目录：`inkling-2-mini-sq-20/`（权重 + dflash2 + tokenizer + Vision-v2） |
 
 模型 id：`inkling-2-mini-sq-20`（无别名，传错报 `model_not_found`）。
 
@@ -86,8 +86,8 @@ curl -s http://127.0.0.1:8080/v1/models    # 401 = 活着
 
 ⚠️ 日志口径：`done: X tokens in Y s` 的 **Y 含 prefill**，自报 tok/s 是端到端吞吐，不是纯解码速率。
 
-模型权重不入库（体积原因）：从官方渠道获取 `.strata` 权重 + dflash2 + tokenizer。
+模型权重不入库（体积原因）：从官方渠道获取 `.strata` 权重 + dflash2 + tokenizer + Vision-v2。
 
 ---
 
-*硬件：AMD Ryzen AI Max+ 395 · 128 GB 统一内存（GTT 124G）· ROCm 7.14 · Strata 0.2.25 / strata-inkling 0.1.73 · Inkling-2-Mini SQv2-20 @ 256K + DFlash2*
+*硬件：AMD Ryzen AI Max+ 395 · 128 GB 统一内存（GTT 124G）· ROCm 7.14 · Strata 0.2.25 / strata-inkling 0.1.73 · Inkling-2-Mini SQv2-20 @ 256K + DFlash2 + Vision-v2 图片*
