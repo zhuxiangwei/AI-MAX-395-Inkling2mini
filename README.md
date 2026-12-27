@@ -69,7 +69,9 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 **选型定位**：prefill 最快（884 t/s），适合**长文档单轮冷读取/分析**并控制在 130K 内；decode 中等（133k 下 17.7，优于 27B 的 13.1，劣于 Qwen4）。思考 token 是主要成本（生成量中 71–79% 是 thinking）；effort 不改变 decode 速度，只改变思考 token 数。
 
-> 日志口径：`done: X tokens in Y s` 的 Y 含 prefill，自报 tok/s 是端到端吞吐，不是纯解码速率。Strata 日志无 `prompt eval` 字段；短 prompt 纯 decode 基线（当时的五模型口径）为 34.9 t/s（29.5–42.6，4 次），与上面的长会话加权 TG 不可直接横比。
+> 日志口径：`done: X tokens in Y s` 的 Y 含 prefill，自报 tok/s 是端到端吞吐，不是纯解码速率；Strata 日志无 `prompt eval` 字段。
+>
+> **12-28 同提示词六模型横评**（391 字 + 同图 1778×789，采用 01:04 补跑的第二把，排除 18:31 首把）：首请求冷读填充 **1393.3 t/s**（9,753 token / 7 s）、纯解码 **~42.5 t/s**（首请求）/ **18.5**（整轮加权，124 请求 / 81,458 tokens / 77.4 min）、忙时内存 **34.3 GB**（峰值 35.4）、峰值 prompt 193,572；零取消零截断。该口径已替代原「五模型短 prompt 纯 decode 基线 34.9 t/s」，与上方长会话加权 TG 不可直接横比。
 
 ---
 
