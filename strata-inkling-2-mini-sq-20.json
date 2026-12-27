@@ -6,9 +6,9 @@
     "--vision",
     "/home/user/models/strata/inkling-2-mini-sq-20/Inkling-2-Mini-Vision-v2.strata",
     "--max-context",
-    "262144"
+    "524288"
   ],
-  "cwd": "/home/user/Strata/terminal",
+  "cwd": "/home/user/.local/share/strata/components/control/0.1.96",
   "tokenizer": "/home/user/models/strata/inkling-2-mini-sq-20/tokenizer",
   "model_name": "inkling-2-mini-sq-20",
   "arch": "inkling2_loop",
@@ -24,13 +24,14 @@
     "--vision",
     "/home/user/models/strata/inkling-2-mini-sq-20/Inkling-2-Mini-Vision-v2.strata",
     "--max-context",
-    "262144"
+    "524288"
   ],
   "api_key": "CHANGE_ME_TO_A_RANDOM_SECRET",
   "allowed_hosts": [
     "your-public-host.example"
   ],
   "reasoning_effort": "high",
+  "reasoning_budget_tokens": 131072,
   "sampling": {
     "temperature": 1.0,
     "top_p": 1.0,
