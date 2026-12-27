@@ -2,15 +2,17 @@
 
 AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inkling 2 Mini SQ-20 长文档推理后端**（Strata 引擎，文本 + 图片）。姊妹仓库：主仓 [AI-MAX-395](https://github.com/zhuxiangwei/AI-MAX-395)、[Qwen4-35B-A3B](https://github.com/zhuxiangwei/AI-MAX-395-Qwen4-35B-A3B)、[Qwen3.8](https://github.com/zhuxiangwei/AI-MAX-395-Qwen3.8)、[Mistral-5-Nano](https://github.com/zhuxiangwei/AI-MAX-395-Mistral-5-Nano)、[Muse-Glimmer-1.5-30B](https://github.com/zhuxiangwei/AI-MAX-395-Muse-Glimmer-1.5-30B)、[Hy4.1-flash](https://github.com/zhuxiangwei/AI-MAX-395-Hy4.1-flash)、[MiniMax-H3](https://github.com/zhuxiangwei/AI-MAX-395-MiniMax-H3)。
 
-仓库内容：**推理服务（systemd user unit）、模型部署要点、实测性能基线**。生产 run config 真源在推理机 `~/.config/strata/runs/strata-inkling-2-mini-sq-20.json`， 含凭据与绝对路径，**不入库**。
+仓库内容：**推理服务（systemd user unit + 公共启动脚本）、模型部署要点、实测性能基线**。生产 run config 真源在推理机 `~/.config/strata/runs/strata-inkling-2-mini-sq-20.json`，仓库内提供脱敏副本（路径占位、无真实凭据）。
 
-> ⚠️ 本 README 已按 2026-12-27 状态更新（Strata 0.2.44 / Control 0.1.96 / inkling 0.1.83 / **524288 ctx**）。仓库内随附的 `strata-inkling-2-mini-sq-20.json` 与 `strata-inkling.service` 仍是较早的 256K 时期副本（旧 engine 版本、旧 service 路径），**不要直接套用于当前部署**；部署前以本文与推理机实际文件为准。
+> 本 README 与随附配置文件均已按 2026-12-27 状态更新（Strata 0.2.44 / Control 0.1.96 / inkling 0.1.83 / **524288 ctx**）。`strata-inkling-2-mini-sq-20.json`、`strata-inkling.service` 及公共脚本均为脱敏副本，部署前替换占位符。
 
 **占位符约定**：
 
 | 占位符 | 替换为 |
 |--------|--------|
 | `/home/user` | 实际部署用户的主目录（systemd **user** unit 里也可用 `%h`） |
+| `CHANGE_ME_TO_A_RANDOM_SECRET` | config 里的 `api_key`，换成随机密钥 |
+| `your-public-host.example` | 允许访问的公网入口域名（`allowed_hosts`） |
 
 ---
 
@@ -75,11 +77,11 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 | 文件 | 部署位置 | 用途 |
 |------|---------|------|
-| `strata-inkling.service` | `~/.config/systemd/user/strata-inkling.service` | user 级服务 unit（与其余四个 strata `Conflicts=` 互斥）；当前应走 `strata-serve.sh` |
+| `strata-inkling.service` | `~/.config/systemd/user/strata-inkling.service` | user 级服务 unit（与其余四个 strata `Conflicts=` 互斥），经 `strata-serve.sh` 启动 |
 | `strata-serve.sh` | `~/scripts/strata-serve.sh` | 读 Control `active.json` 后 exec 活动组件的 `strata serve` |
 | `rocm-wait-devices.sh` | `~/scripts/rocm-wait-devices.sh` | ExecStartPre：等待 `/dev/kfd`、`/dev/dri/renderD*` |
 | `logrotate-strata` | `~/.config/logrotate/strata` | 轮转 `~/logs/strata/*.log` |
-| run config | `~/.config/strata/runs/strata-inkling-2-mini-sq-20.json` | 推理机本地真源，不入库 |
+| `strata-inkling-2-mini-sq-20.json` | `~/.config/strata/runs/strata-inkling-2-mini-sq-20.json` | 脱敏 config 副本（真源在推理机；部署前替换占位符并 `chmod 600`） |
 
 ```bash
 # 推荐：在 WSL 用 qie_ai strata inkling 切换（改自启 + 重启）
