@@ -1,5 +1,5 @@
 [Unit]
-Description=Strata server (Inkling-2-Mini SQ-20 @ 512k, DFlash2)
+Description=Strata server (Inkling-2-Mini SQ-20 @ 1M, DFlash2)
 Conflicts=strata-mistral.service strata-glimmer.service strata-hy4.service strata-qwen4.service
 After=network-online.target
 Wants=network-online.target
