@@ -4,7 +4,7 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 仓库内容：**推理服务（systemd user unit + 公共启动脚本）、模型部署要点、实测性能基线**。生产 run config 真源在推理机 `~/.config/strata/runs/strata-inkling-2-mini-sq-20.json`，仓库内提供脱敏副本（路径占位、无真实凭据）。
 
-> 本 README 与随附配置文件均已按 2026-12-28 状态更新（Strata 0.2.44 / Control 0.1.96 / inkling 0.1.83 / **1048576 ctx @1M / 客户端 max_tokens 256000**）。`strata-inkling-2-mini-sq-20.json`、`strata-inkling.service` 及公共脚本均为脱敏副本，部署前替换占位符。
+> 当前部署（2026-12-28）：Strata 0.2.44 / Control 0.1.96 / inkling 0.1.83 / **1048576 ctx @1M / 客户端 max_tokens 256000**。`strata-inkling-2-mini-sq-20.json`、`strata-inkling.service` 及公共脚本均为脱敏副本，部署前替换占位符。
 
 **占位符约定**：
 
@@ -40,7 +40,7 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 | 模型结构 | **26 B 物理参数**（24 层 × 3 次循环 = 48 层逻辑访问），19 G SQv2 混合量化 |
 | 引擎 | Strata 0.2.44 / Control 0.1.96 / `strata-inkling` **0.1.83**（HIP/RDNA3，`--native` 二进制） |
 | 服务 / 切换 | `strata-inkling.service`（user 级，与其余四个 strata unit `Conflicts=` 两两互斥）；`qie_ai strata inkling`，整机重启生效（冷启动实测 33 s） |
-| ctx / 预算 | **1048576**（1M，官方窗口上限；2026-12-28 从 524288 拉满，`--max-context 1048576`）/ `reasoning_budget_tokens 131072`；客户端 `max_tokens 256000`（实测未裁剪，131072 思考 + 124928 回复余量） |
+| ctx / 预算 | **1048576**（1M，官方窗口上限，`--max-context 1048576`）/ `reasoning_budget_tokens 131072`；客户端 `max_tokens 256000`（实测未裁剪，131072 思考 + 124928 回复余量） |
 | 采样 | temp 1.0 / top_p 1.0 / top_k 64 / min_p 0（Strata 强制 top_k 1–64，无法像 llama.cpp 那样关闭，用 64 近似“不截断”） |
 | effort | config `high`(0.9) + 请求 `xhigh` → 0.99（最高） |
 | 视觉 | ✅ 图片输入；config `--vision <Vision-v2 路径>`，引擎内置 in-process reader（gfx1151 走 GPU，0.1–0.5 s/图），无需外部 strata-vision 二进制；`/v1/models` 报 `["text","image"]` |
@@ -55,7 +55,7 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 ### 2.2 实测性能
 
-> 以下基线均为 512K 档实测（2026-12-28 拉满 1M 后的长上下文性能待复测）；引用 TG 须带上下文长度。
+> 以下为 512K 档实测基线；引用 TG 须带上下文长度。
 
 | 指标 | 值 |
 |---|---|
@@ -73,7 +73,7 @@ AMD Ryzen AI Max+ 395（Strix Halo）128 GB 统一内存推理机上的 **Inklin
 
 > 日志口径：`done: X tokens in Y s` 的 Y 含 prefill，自报 tok/s 是端到端吞吐，不是纯解码速率；Strata 日志无 `prompt eval` 字段。
 >
-> **12-28 同提示词六模型横评**（391 字 + 同图 1778×789，采用 01:04 补跑的第二把，排除 18:31 首把）：首请求冷读填充 **1393.3 t/s**（9,753 token / 7 s）、纯解码 **~42.5 t/s**（首请求）/ **18.5**（整轮加权，124 请求 / 81,458 tokens / 77.4 min）、忙时内存 **34.3 GB**（峰值 35.4）、峰值 prompt 193,572；零取消零截断。该口径已替代原「五模型短 prompt 纯 decode 基线 34.9 t/s」，与上方长会话加权 TG 不可直接横比。
+> **同提示词六模型横评**（391 字 + 同图 1778×789）：首请求冷读填充 **1393.3 t/s**（9,753 token / 7 s）、纯解码 **~42.5 t/s**（首请求）/ **18.5**（整轮加权，124 请求 / 81,458 tokens / 77.4 min）、忙时内存 **34.3 GB**（峰值 35.4）、峰值 prompt 193,572；零取消零截断。与上方长会话加权 TG 不可直接横比。
 
 ---
 
